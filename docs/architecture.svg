@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="930" height="810" viewBox="0 0 930 810" role="img" aria-labelledby="title description">
+  <title id="title">SNE and t-SNE from scratch · Architecture and data flow</title>
+  <desc id="description">High-dim data X (n x d) → affinities.py perplexity Gaussian -&gt; joint P. affinities.py perplexity Gaussian -&gt; joint P → embedding.py gradient descent on KL(P || Q). low-dim kernel? → embedding.py gradient descent on KL(P || Q). low-dim kernel? → method='sne' (Gaussian exp(-d^2)). low-dim kernel? → method='tsne' (Student-t 1/(1+d^2)). embedding.py gradient descent on KL(P || Q) → 2-D embedding Y (n x 2). 2-D embedding Y (n x 2) → plotting.py -&gt; figures/*.png. datasets.py digits / blobs → High-dim data X (n x d). 2-D embedding Y (n x 2) → tests: gradient check + sklearn cross-check.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-bars" class="glyph"><path d="M7 5v36h36M15 32v-9m11 9V9m11 23V17" stroke-width="4"/></g>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-code" class="glyph"><path d="M14 12 3 24l11 12m20-24 11 12-11 12M29 6 19 42"/></g>
+    <g id="i-graph" class="glyph"><path d="m12 13 13 11-14 12m14-12 11-15M25 24l12 11"/><circle cx="10" cy="11" r="6"/><circle cx="25" cy="24" r="6"/><circle cx="38" cy="8" r="5"/><circle cx="9" cy="38" r="5"/><circle cx="39" cy="37" r="6"/></g>
+    <g id="i-grid" class="glyph"><rect x="5" y="5" width="38" height="38" rx="5"/><path d="M5 17h38M5 30h38M18 5v38m13-38v38"/></g>
+    <g id="i-split" class="glyph"><path d="M5 24h9q9 0 11-8t11-7h7l-6-6m6 6-6 6M14 24q9 0 11 8t11 7h7l-6-6m6 6-6 6"/></g>
+    <g id="i-tune" class="glyph"><path d="M5 10h21m10 0h7M5 24h7m10 0h21M5 38h19m10 0h9"/><circle cx="31" cy="10" r="5"/><circle cx="17" cy="24" r="5"/><circle cx="29" cy="38" r="5"/></g>
+  </defs>
+  <rect x="1" y="1" width="928" height="808" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M609.5,191.43 C609.5,201.36 609.5,212.58 609.5,223.75" class="edge-bg"/><path d="M609.5,191.43 C609.5,201.36 609.5,212.58 609.5,223.75" class="edge"/><polygon class="arrow" points="613.1,223.52 609.5,233.82 605.89,223.52"/></g>
+    <g class="gray"><path d="M609.5,337.48 C609.5,358.8 609.5,384.03 609.5,406.7" class="edge-bg"/><path d="M609.5,337.48 C609.5,358.8 609.5,384.03 609.5,406.7" class="edge"/><polygon class="arrow" points="613.1,406.56 609.5,416.86 605.89,406.56"/></g>
+    <g class="gray"><path d="M417.31,321.92 C463.57,338.96 510.89,356.77 515.5,360 534.79,373.5 552.59,391.85 567.39,409.67" class="edge-bg"/><path d="M417.31,321.92 C463.57,338.96 510.89,356.77 515.5,360 534.79,373.5 552.59,391.85 567.39,409.67" class="edge"/><polygon class="arrow" points="570.1,407.29 573.74,417.58 564.48,411.8"/></g>
+    <g class="gray"><path d="M217.33,312.31 C188.77,322.95 159.97,338.21 138.5,360 121.9,376.85 112.12,401.15 106.39,422.57" class="edge-bg"/><path d="M217.33,312.31 C188.77,322.95 159.97,338.21 138.5,360 121.9,376.85 112.12,401.15 106.39,422.57" class="edge"/><polygon class="arrow" points="109.97,423.11 104.09,432.3 102.95,421.45"/></g>
+    <g class="gray"><path d="M325.5,321.7 C325.5,349.8 325.5,390.43 325.5,421.98" class="edge-bg"/><path d="M325.5,321.7 C325.5,349.8 325.5,390.43 325.5,421.98" class="edge"/><polygon class="arrow" points="329.1,421.97 325.5,432.27 321.89,421.97"/></g>
+    <g class="gray"><path d="M609.5,520.45 C609.5,530.96 609.5,542.04 609.5,552.5" class="edge-bg"/><path d="M609.5,520.45 C609.5,530.96 609.5,542.04 609.5,552.5" class="edge"/><polygon class="arrow" points="613.1,552.49 609.5,562.79 605.89,552.49"/></g>
+    <g class="gray"><path d="M572.31,635.21 C559.41,646.73 544.7,659.88 530.81,672.28" class="edge-bg"/><path d="M572.31,635.21 C559.41,646.73 544.7,659.88 530.81,672.28" class="edge"/><polygon class="arrow" points="533.41,674.79 523.33,678.96 528.61,669.41"/></g>
+    <g class="gray"><path d="M609.5,76.34 C609.5,86.55 609.5,97.75 609.5,108.44" class="edge-bg"/><path d="M609.5,76.34 C609.5,86.55 609.5,97.75 609.5,108.44" class="edge"/><polygon class="arrow" points="613.1,108.34 609.5,118.64 605.89,108.34"/></g>
+    <g class="gray"><path d="M646.97,635.21 C659.97,646.73 674.8,659.88 688.79,672.28" class="edge-bg"/><path d="M646.97,635.21 C659.97,646.73 674.8,659.88 688.79,672.28" class="edge"/><polygon class="arrow" points="691.02,669.44 696.34,678.97 686.24,674.84"/></g>
+    <g class="green"><rect class="node" x="469.5" y="123" width="280" height="68" rx="14"/><circle class="well" cx="500.5" cy="157" r="20"/><use xlink:href="#i-grid" transform="translate(487.3,143.8) scale(.55)"/><text x="630.5" y="163" class="main">High-dim data X (n x d)</text></g>
+    <g class="blue"><rect class="node" x="474" y="238" width="271" height="99" rx="14"/><circle class="well" cx="505" cy="287.5" r="20"/><use xlink:href="#i-code" transform="translate(491.8,274.3) scale(.55)"/><text x="630.5" y="270.5" class="main">affinities.py</text><text x="630.5" y="293.5" class="sub">perplexity Gaussian -&gt;</text><text x="630.5" y="316.5" class="sub">joint P</text></g>
+    <g class="violet"><rect class="node" x="455" y="421" width="309" height="99" rx="14"/><circle class="well" cx="486" cy="470.5" r="20"/><use xlink:href="#i-tune" transform="translate(472.8,457.3) scale(.55)"/><text x="630.5" y="453.5" class="main">embedding.py</text><text x="630.5" y="476.5" class="sub">gradient descent on KL(P ||</text><text x="630.5" y="499.5" class="sub">Q)</text></g>
+    <g class="amber"><rect class="node" x="217.5" y="253.5" width="216" height="68" rx="14"/><circle class="well" cx="248.5" cy="287.5" r="20"/><use xlink:href="#i-split" transform="translate(235.3,274.3) scale(.55)"/><text x="346.5" y="293.5" class="main">low-dim kernel?</text></g>
+    <g class="green"><rect class="node" x="0" y="436.5" width="197" height="68" rx="14"/><circle class="well" cx="31" cy="470.5" r="20"/><use xlink:href="#i-check" transform="translate(17.8,457.3) scale(.55)"/><text x="119.5" y="476.5" class="main">method='sne'</text></g>
+    <g class="green"><rect class="node" x="223.5" y="436.5" width="204" height="68" rx="14"/><circle class="well" cx="254.5" cy="470.5" r="20"/><use xlink:href="#i-check" transform="translate(241.3,457.3) scale(.55)"/><text x="346.5" y="476.5" class="main">method='tsne'</text></g>
+    <g class="violet"><rect class="node" x="465" y="567" width="289" height="68" rx="14"/><circle class="well" cx="496" cy="601" r="20"/><use xlink:href="#i-graph" transform="translate(482.8,587.8) scale(.55)"/><text x="630.5" y="607" class="main">2-D embedding Y (n x 2)</text></g>
+    <g class="green"><rect class="node" x="379.5" y="682" width="198" height="76" rx="14"/><circle class="well" cx="410.5" cy="720" r="20"/><use xlink:href="#i-bars" transform="translate(397.3,706.8) scale(.55)"/><text x="499.5" y="714.5" class="main">plotting.py -&gt;</text><text x="499.5" y="737.5" class="main">figures/*.png</text></g>
+    <g class="ink"><rect class="node" x="514" y="0" width="191" height="76" rx="14"/><circle class="well" cx="545" cy="38" r="20"/><use xlink:href="#i-grid" transform="translate(531.8,24.8) scale(.55)"/><text x="630.5" y="32.5" class="main">datasets.py</text><text x="630.5" y="55.5" class="sub">digits / blobs</text></g>
+    <g class="violet"><rect class="node" x="605" y="682" width="273" height="76" rx="14"/><circle class="well" cx="636" cy="720" r="20"/><use xlink:href="#i-tune" transform="translate(622.8,706.8) scale(.55)"/><text x="762.5" y="714.5" class="main">tests: gradient check +</text><text x="762.5" y="737.5" class="main">sklearn cross-check</text></g>
+    <g class="gray"><rect class="pill" x="142.5" y="364" width="173" height="30" rx="10"/><text x="229" y="384.6" class="badge">Gaussian exp(-d^2)</text></g>
+    <g class="gray"><rect class="pill" x="329.5" y="364" width="176" height="30" rx="10"/><text x="417.5" y="384.6" class="badge">Student-t 1/(1+d^2)</text></g>
+  </g>
+</svg>

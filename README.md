@@ -1,4 +1,4 @@
-# SNE vs. t-SNE, from scratch
+# SNE and t-SNE from scratch
 
 A tiny, readable **NumPy** implementation of **SNE** and **t-SNE** built to make one
 idea concrete: the two algorithms are almost identical, and the single change that
@@ -16,7 +16,7 @@ Both SNE and t-SNE project high-dimensional data down to 2-D for visualisation b
 2. **Low-dimensional affinities `Q`.** Randomly place a 2-D counterpart for each
    point and turn *its* pairwise distances into a similarity distribution `Q`.
 3. **Match `P` and `Q`.** Minimise the Kullback-Leibler divergence
-   `KL(P || Q)` by gradient descent, so the map preserves neighbourhoods.
+   $`\mathrm{KL}(P\Vert Q)`$ by gradient descent, so the map preserves neighbourhoods.
 
 **The crowding problem.** In high dimensions there is lots of room for points to
 spread out. Squeeze everything into 2-D and that room disappears. A **Gaussian**
@@ -29,43 +29,33 @@ low-dimensional map. Its heavier tail means two points can sit *farther apart* i
 2-D and still carry the same similarity, so close neighbours stay close while
 everything else gets room to breathe. Clusters separate cleanly.
 
-In this project **that is literally the only difference** between the two methods:
+Both methods share the high-dimensional affinities and optimizer. Changing the
+low-dimensional kernel changes the gradient as well. Here $`d_{ij}=\Vert y_i-y_j\Vert`$ and $`d`$ denotes the pairwise distance in the kernel row.
 
 | step | SNE | t-SNE |
 |------|-----|-------|
 | high-dim `P` (perplexity Gaussian) | same | same |
 | optimiser (early exaggeration, momentum, gains) | same | same |
-| **low-dim kernel** | `exp(-d^2)` (Gaussian) | `1 / (1 + d^2)` (Student-t) |
-| KL gradient wrt `y_i` | `4 Σ (P-Q)_ij (y_i-y_j)` | `4 Σ (P-Q)_ij num_ij (y_i-y_j)` |
+| **low-dim kernel** | $`\exp(-d^2)`$ (Gaussian) | $`1/(1+d^2)`$ (Student-t) |
+| KL gradient wrt `y_i` | $`4\sum_j(P_{ij}-Q_{ij})(y_i-y_j)`$ | $`4\sum_j(P_{ij}-Q_{ij})\frac{y_i-y_j}{1+d_{ij}^2}`$ |
 
 ## Code map
 
 | Path | Responsibility |
 |------|----------------|
-| `sne_tsne/__init__.py` | Package exports (`sne`, `tsne`, `embed`, affinity helpers). |
-| `sne_tsne/affinities.py` | High-dimensional side: squared distances, per-point perplexity binary search, and the symmetric joint distribution `P`. Shared by both methods. |
-| `sne_tsne/embedding.py` | The engine: low-dim Gaussian / Student-t kernels, the analytic KL gradient + cost, and the momentum-with-gains gradient-descent loop. `sne()` / `tsne()` pick the kernel. |
-| `sne_tsne/datasets.py` | Offline toy data: a subsample of the 8x8 digits dataset and high-dimensional Gaussian blobs. |
-| `sne_tsne/plotting.py` | Saves the figures: side-by-side embedding scatters and the Gaussian-vs-Student-t kernel-tail illustration. |
-| `demo.py` | Runs everything end to end and writes three PNGs to `figures/`, printing silhouette scores. |
-| `tests/test_embeddings.py` | Correctness: distances vs. scikit-learn, perplexity calibration, `P` invariants, **finite-difference gradient checks**, neighbourhood preservation, a **scikit-learn t-SNE cross-check**, and "t-SNE separates at least as well as SNE". |
-| `conftest.py` | Puts the repo root on `sys.path` for `pytest`. |
-| `requirements.txt` / `.gitignore` | Dependencies and ignore rules (`figures/` is generated). |
+| [`sne_tsne/__init__.py`](sne_tsne/__init__.py) | Package exports (`sne`, `tsne`, `embed`, affinity helpers). |
+| [`sne_tsne/affinities.py`](sne_tsne/affinities.py) | High-dimensional side: squared distances, per-point perplexity binary search, and the symmetric joint distribution `P`. Shared by both methods. |
+| [`sne_tsne/embedding.py`](sne_tsne/embedding.py) | The engine: low-dim Gaussian / Student-t kernels, the analytic KL gradient + cost, and the momentum-with-gains gradient-descent loop. `sne()` / `tsne()` pick the kernel. |
+| [`sne_tsne/datasets.py`](sne_tsne/datasets.py) | Offline toy data: a subsample of the 8x8 digits dataset and high-dimensional Gaussian blobs. |
+| [`sne_tsne/plotting.py`](sne_tsne/plotting.py) | Saves the figures: side-by-side embedding scatters and the Gaussian-vs-Student-t kernel-tail illustration. |
+| [`demo.py`](demo.py) | Runs everything end to end and writes three PNGs to `figures/`, printing silhouette scores. |
+| [`tests/test_embeddings.py`](tests/test_embeddings.py) | Correctness: distances vs. scikit-learn, perplexity calibration, `P` invariants, **finite-difference gradient checks**, neighbourhood preservation, a **scikit-learn t-SNE cross-check**, and "t-SNE separates at least as well as SNE". |
+| [`conftest.py`](conftest.py) | Puts the repo root on `sys.path` for `pytest`. |
+| [`requirements.txt`](requirements.txt) / `.gitignore` | Dependencies and ignore rules (`figures/` is generated). |
 
 ## How the pieces fit together
 
-```mermaid
-flowchart TD
-    X["High-dim data X (n x d)"] --> A["affinities.py<br/>perplexity Gaussian -> joint P"]
-    A --> E["embedding.py<br/>gradient descent on KL(P || Q)"]
-    K{"low-dim kernel?"} --> E
-    K -->|"Gaussian exp(-d^2)"| SNE["method='sne'"]
-    K -->|"Student-t 1/(1+d^2)"| TSNE["method='tsne'"]
-    E --> Y["2-D embedding Y (n x 2)"]
-    Y --> P["plotting.py -> figures/*.png"]
-    D["datasets.py<br/>digits / blobs"] --> X
-    Y --> T["tests: gradient check + sklearn cross-check"]
-```
+![SNE and t-SNE from scratch · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 
